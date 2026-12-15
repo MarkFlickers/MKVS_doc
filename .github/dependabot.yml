@@ -4,17 +4,33 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    ignore:
+      # TypeScript 7 не поддерживает moduleResolution: node из tsconfig.json.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
     groups:
-      production-dependencies:
+      npm-minor-patch:
         applies-to: "version-updates"
         patterns:
           - "*"
+        update-types: ["minor", "patch"]
+      npm-major:
+        applies-to: "version-updates"
+        patterns:
+          - "*"
+        update-types: ["major"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
     groups:
-      ci-dependencies:
+      actions-minor-patch:
         applies-to: "version-updates"
         patterns:
           - "*"
+        update-types: ["minor", "patch"]
+      actions-major:
+        applies-to: "version-updates"
+        patterns:
+          - "*"
+        update-types: ["major"]
