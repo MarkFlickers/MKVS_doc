@@ -29,6 +29,25 @@
     max-width: 100%;
   }
 
+  // Подпись к рисунку идёт отдельным абзацем сразу за ссылкой на изображение.
+  article p:has(> a > img) {
+    break-after: avoid;
+  }
+
+  // В приложении Б сравнение размеров и короткие фрагменты кода помещаются целиком.
+  body[data-slug="lab02/07-appendix-newlib"] article :is(table, pre) {
+    break-inside: avoid;
+  }
+
+  // В ЛР1 и ЛР2 страницы сохраняют в PDF для работы без сети. Горизонтальная
+  // прокрутка на бумаге недоступна, длинные команды должны помещаться целиком.
+  body[data-slug^="lab01/"] article pre > code > [data-line],
+  body[data-slug^="lab02/"] article pre > code > [data-line] {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    break-inside: avoid;
+  }
+
   // Браузер по умолчанию не выводит фоновые заливки, и шапка callout'а на
   // бумаге стала бы неотличима от текста: цвет заливки и цвет рамки — это
   // как раз то, что отличает, скажем, «Внимание» от «Совета».

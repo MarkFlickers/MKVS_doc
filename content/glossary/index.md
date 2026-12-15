@@ -4,17 +4,12 @@ cssclasses:
   - glossary-list
 ---
 
-Термины, инструменты и сокращения, которые встречаются в лабораторных работах.
-
-Ниже они сгруппированы по темам, а расшифровки сокращений собраны отдельным списком в разделе [Аббревиатуры](#аббревиатуры).
-
-В текстах работ такие термины подчёркнуты пунктиром: <span class="glossary-demo">CMSIS</span>. Наведите на них указатель мыши — появится пояснение. Если пояснение умещается в одно-два предложения, оно показывается строкой; если термину посвящена целая статья, открывается листаемое мини-окошко с её содержимым. Щелчок по термину открывает статью целиком.
+Глоссарий содержит определения терминов, пояснения и примеры. Статьи сгруппированы по темам. Отдельно приведены [аббревиатуры](#аббревиатуры) и [документация](#документация).
 
 > [!note] Как устроен глоссарий
-> Каждый термин — отдельная страница. Её первый абзац является определением и служит короткой подсказкой; всё, что идёт после первого абзаца, попадает в листаемое мини-окошко.
+> В тексте пособия термины отмечены пунктиром, например <span class="glossary-demo">CMSIS</span>. При наведении указателя появляется краткая подсказка или окно с текстом статьи. Щелчок по термину открывает полную страницу.
 >
-> В тексте лабораторной работы термин отмечается ссылкой при первом упоминании в разделе. Повторные упоминания не подчёркиваются, чтобы не мешать чтению.
-
+> Под статьёй в разделе «Применение в лабораторных работах» перечислены страницы пособий, в которых встречается ссылка на термин или приведено его определение.
 
 ## Среда разработки
 
@@ -29,6 +24,11 @@ cssclasses:
 
 ## Сборка программы
 
+- [[glossary/cmake\|CMake]]
+- [[glossary/cmake-presets\|Пресеты CMake]]
+- [[glossary/ninja\|Ninja]]
+- [[glossary/cross-compilation\|Кросс-компиляция]]
+- [[glossary/build-target\|Цель сборки]]
 - [[glossary/elf\|ELF]]
 - [[glossary/gcc\|GCC]]
 - [[glossary/newlib\|Newlib]]
@@ -43,6 +43,7 @@ cssclasses:
 
 ## Тестирование и качество кода
 
+- [[glossary/ctest\|CTest]]
 - [[glossary/clang-tidy\|Clang-Tidy]]
 - [[glossary/cppcheck\|Cppcheck]]
 - [[glossary/doxygen\|Doxygen]]
@@ -60,6 +61,8 @@ cssclasses:
 ## Отладка
 
 - [[glossary/gdb\|GDB]]
+- [[glossary/cortex-debug\|Cortex-Debug]]
+- [[glossary/svd\|CMSIS-SVD]]
 - [[glossary/endianness\|Порядок байтов]]
 - [[glossary/breakpoint\|Точка останова]]
 
@@ -208,7 +211,7 @@ cssclasses:
 | SP | Stack Pointer | указатель стека |
 | [[glossary/spi\|SPI]] | Serial Peripheral Interface | последовательный периферийный интерфейс |
 | SRAM | Static Random Access Memory | статическая оперативная память |
-| SVD | System View Description | машиночитаемое описание периферии |
+| [[glossary/svd\|SVD]] | System View Description | машиночитаемое описание периферии |
 | SWD | Serial Wire Debug | двухпроводной интерфейс отладки |
 | SWO | Serial Wire Output | линия вывода трассировки интерфейса SWD |
 | [[glossary/swv\|SWV]] | Serial Wire View | трассировка по линии SWO |
@@ -219,3 +222,12 @@ cssclasses:
 | [[glossary/usart\|USART]] | Universal Synchronous/Asynchronous Receiver-Transmitter | универсальный синхронно-асинхронный приёмопередатчик |
 | USB | Universal Serial Bus | универсальная последовательная шина |
 | VTOR | Vector Table Offset Register | регистр адреса таблицы векторов прерываний |
+
+## Документация
+
+- **Микроконтроллер STM32H745.** [Руководство RM0399](docs/rm0399-stm32h745.pdf), в том числе разделы [2.3](docs/rm0399-stm32h745.pdf#page=134) и [2.4](docs/rm0399-stm32h745.pdf#page=142) о памяти. [Техническое описание DS12923](docs/ds12923-stm32h745zi.pdf).
+- **Плата NUCLEO-H745ZI-Q.** [Руководство UM2408](docs/um2408-nucleo-h745.pdf) и [электрическая схема MB1363](docs/mb1363-nucleo-h745zi-schematic.pdf).
+- **Дисплей с контроллером ILI9488.** [Руководство MSP3520](docs/msp3520-display-user-manual.pdf).
+- **Правила программирования.** [MISRA C:2012 Guidelines](docs/misra-c-2012-guidelines.pdf).
+- **Стандартная библиотека C.** [Руководство Newlib](https://sourceware.org/newlib/libc.html).
+- **Семихостинг.** [Спецификация Arm](https://github.com/ARM-software/abi-aa/blob/main/semihosting/semihosting.rst).

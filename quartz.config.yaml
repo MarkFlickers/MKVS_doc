@@ -269,6 +269,7 @@ plugins:
   - source: "@quartz-community/backlinks"
     enabled: true
     layout:
+      condition: outside-glossary-article
       position: right
       priority: 50
 

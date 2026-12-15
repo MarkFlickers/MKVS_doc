@@ -24,3 +24,88 @@ article table {
     word-break: break-word;
   }
 }
+
+body[data-slug="lab02/07-appendix-newlib"] article table {
+  td,
+  th {
+    min-width: 0;
+    line-height: 1.35;
+    padding: 0.35em;
+  }
+
+  code {
+    line-height: inherit;
+  }
+}
+
+article .mkvs-newlib-sizes {
+  container-type: inline-size;
+
+  table {
+    width: calc(100% - 2rem);
+    border-collapse: collapse;
+    margin: 1rem;
+    padding: 0;
+  }
+
+  thead th {
+    vertical-align: middle;
+    text-align: center;
+  }
+
+  @container (width > 34rem) {
+    th[rowspan],
+    tbody th {
+      border-right: 2px solid var(--gray);
+    }
+  }
+
+  th[scope="colgroup"]:last-child,
+  thead tr:nth-child(2) th:nth-child(3),
+  tbody td:nth-of-type(3) {
+    border-left: 2px solid var(--gray);
+  }
+
+  tbody th {
+    background: transparent;
+    font-weight: normal;
+  }
+
+  td {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    width: 14%;
+  }
+
+  // На узком экране подпись опыта занимает свою строку над четырьмя числами.
+  @container (max-width: 34rem) {
+    table,
+    thead,
+    tbody {
+      display: block;
+      margin: 0;
+      width: 100%;
+    }
+
+    tr {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: none;
+    }
+
+    th[scope="colgroup"] {
+      grid-column: span 2;
+    }
+
+    th[rowspan],
+    tbody th {
+      grid-column: 1 / -1;
+      text-align: left;
+    }
+
+    td {
+      width: auto;
+    }
+  }
+}

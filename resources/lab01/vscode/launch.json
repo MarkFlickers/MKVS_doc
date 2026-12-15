@@ -1,0 +1,37 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "helloworld (GDB)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/native/helloworld.exe",
+            "cwd": "${workspaceFolder}",
+            "stopAtEntry": true,
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "setupCommands": [
+                {
+                    "text": "-gdb-set charset UTF-8"
+                }
+            ],
+            "miDebuggerPath": "${env:XPACK_GCC_ROOT}/bin/gdb.exe"
+        },
+        {
+            "name": "test_dynlist (GDB)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/native/test_dynlist.exe",
+            "cwd": "${workspaceFolder}",
+            "stopAtEntry": true,
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "setupCommands": [
+                {
+                    "text": "-gdb-set charset UTF-8"
+                }
+            ],
+            "miDebuggerPath": "${env:XPACK_GCC_ROOT}/bin/gdb.exe"
+        }
+    ]
+}

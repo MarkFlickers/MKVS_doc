@@ -1,0 +1,39 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "hello_led (CM7, ST-LINK)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "stlink",
+            "device": "STM32H745ZI",
+            "interface": "swd",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/cm7/hello_led.elf",
+            "svdFile": "${env:MKVS_TOOLCHAIN_ROOT}/sdk/Drivers/svd/STM32H745_CM7.svd",
+            "runToEntryPoint": "main",
+            "preLaunchTask": "Build hello_led",
+            "serverpath": "${env:STLINK_GDB_SERVER}",
+            "stm32cubeprogrammer": "${env:STM32CUBE_PROGRAMMER}",
+            "armToolchainPath": "${env:ARM_GCC_PATH}",
+            "gdbPath": "${env:ARM_GCC_PATH}/arm-none-eabi-gdb.exe"
+        },
+        {
+            "name": "test_myled (CM7, ST-LINK)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "stlink",
+            "device": "STM32H745ZI",
+            "interface": "swd",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/cm7/test_myled.elf",
+            "svdFile": "${env:MKVS_TOOLCHAIN_ROOT}/sdk/Drivers/svd/STM32H745_CM7.svd",
+            "runToEntryPoint": "main",
+            "preLaunchTask": "Build test_myled",
+            "serverpath": "${env:STLINK_GDB_SERVER}",
+            "stm32cubeprogrammer": "${env:STM32CUBE_PROGRAMMER}",
+            "armToolchainPath": "${env:ARM_GCC_PATH}",
+            "gdbPath": "${env:ARM_GCC_PATH}/arm-none-eabi-gdb.exe"
+        }
+    ]
+}

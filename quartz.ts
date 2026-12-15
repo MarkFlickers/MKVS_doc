@@ -1,10 +1,12 @@
 import { loadQuartzConfig, loadQuartzLayout } from "./quartz/plugins/loader/config-loader"
+import { registerCondition } from "./quartz/plugins/loader/conditions"
 import { readFileSync } from "fs"
 import { join } from "path"
 import { CustomOgImages, CustomOgImagesEmitterName } from "@quartz-community/og-image"
 import type { QuartzComponent } from "./quartz/components/types"
 import { PageTypeDispatcher } from "./quartz/plugins/pageTypes/dispatcher"
 import { MkvsDownload } from "./quartz/plugins/transformers/mkvs-download"
+import { MkvsFigures } from "./quartz/plugins/transformers/mkvs-figures"
 import { MkvsStatus } from "./quartz/plugins/transformers/mkvs-status"
 import { MkvsResources } from "./quartz/plugins/emitters/mkvs-resources"
 import TocCollapse from "./quartz/components/MkvsTocCollapse"
@@ -13,12 +15,14 @@ import Search from "./quartz/components/MkvsSearch"
 import SidebarToggle from "./quartz/components/MkvsSidebarToggle"
 import Glossary from "./quartz/components/MkvsGlossary"
 import GlossaryBack from "./quartz/components/MkvsGlossaryBack"
+import GlossaryLabs, { isGlossaryArticle } from "./quartz/components/MkvsGlossaryLabs"
 import MobileBar from "./quartz/components/MkvsMobileBar"
 import PrevNext from "./quartz/components/MkvsPrevNext"
 import MkvsFooter from "./quartz/components/MkvsFooter"
 import OgImage from "./quartz/components/MkvsOgImage"
 import FolderContent from "./quartz/components/MkvsFolderContent"
 
+registerCondition("outside-glossary-article", ({ fileData }) => !isGlossaryArticle(fileData.slug))
 const config = await loadQuartzConfig()
 export default config
 export const layout = await loadQuartzLayout()
@@ -62,7 +66,7 @@ for (const pageLayout of [layout.defaults, ...Object.values(layout.byPageType)])
   // компонентов-невидимок ниже. Раскладка afterBody выводит их сразу за
   // разделительной чертой в подвале статьи (components/frames/DefaultFrame.tsx).
   if (!pageLayout.afterBody?.includes(PrevNext)) {
-    pageLayout.afterBody = [PrevNext, ...(pageLayout.afterBody ?? [])]
+    pageLayout.afterBody = [PrevNext, GlossaryLabs, ...(pageLayout.afterBody ?? [])]
   }
 
   // Подвал — свой вместо штатного (плагин выключен в quartz.config.yaml).
@@ -202,9 +206,9 @@ for (const [query, count] of patched) {
 }
 
 // Кнопка «Скачать файлы работы»: служебные атрибуты и размер архива,
-// прочитанный с диска. Добавляется последним: к этому моменту crawl-links уже
-// переписал href в относительный, и плагин не спорит с ним за атрибуты.
-config.plugins.transformers = [...config.plugins.transformers, MkvsDownload()]
+// прочитанный с диска. Ссылки на рисунки открывает сам браузер.
+// После crawl-links адреса в href и src уже приведены к относительному виду.
+config.plugins.transformers = [...config.plugins.transformers, MkvsDownload(), MkvsFigures()]
 
 // Цветные плашки статусов в таблице работ на титульной странице. Плагину
 // нужна только готовая таблица, поэтому его место в цепочке не важно.
