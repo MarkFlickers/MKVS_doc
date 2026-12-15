@@ -17,6 +17,7 @@ import Glossary from "./quartz/components/MkvsGlossary"
 import GlossaryBack from "./quartz/components/MkvsGlossaryBack"
 import GlossaryLabs, { isGlossaryArticle } from "./quartz/components/MkvsGlossaryLabs"
 import MobileBar from "./quartz/components/MkvsMobileBar"
+import Toolchain from "./quartz/components/MkvsToolchain"
 import PrevNext from "./quartz/components/MkvsPrevNext"
 import MkvsFooter from "./quartz/components/MkvsFooter"
 import OgImage from "./quartz/components/MkvsOgImage"
@@ -88,6 +89,11 @@ for (const pageLayout of [layout.defaults, ...Object.values(layout.byPageType)])
   // поэтому компонент живёт рядом с глоссарием — в afterBody.
   if (!pageLayout.afterBody?.includes(MobileBar)) {
     pageLayout.afterBody = [...(pageLayout.afterBody ?? []), MobileBar]
+  }
+
+  // На страницу загрузки можно перейти через SPA из любого раздела.
+  if (!pageLayout.afterBody?.includes(Toolchain)) {
+    pageLayout.afterBody = [...(pageLayout.afterBody ?? []), Toolchain]
   }
 }
 
