@@ -1,6 +1,7 @@
 import test, { describe } from "node:test"
 import assert from "node:assert"
 import { crc32, inflateRawSync } from "zlib"
+import { archiveBytes } from "./mkvs-resources"
 import { zip } from "./mkvs-zip"
 
 // Архив с файлами работы собирается своим кодом (в Node нет штатной записи
@@ -109,4 +110,50 @@ describe("zip", () => {
   test("обратная косая черта в имени — ошибка, а не архив для одной Windows", () => {
     assert.throws(() => zip([{ name: "lab\\a.txt", data: Buffer.alloc(0) }]), /обратная косая/)
   })
+})
+
+test("архивы ЛР3–ЛР8 сохраняют конфигурации запуска и не содержат локальных сборок", () => {
+  for (let lab = 3; lab <= 8; lab++) {
+    const bytes = archiveBytes(`lab0${lab}/resources/mkvs-26-lr${lab}-resources.zip`)
+    assert.ok(bytes)
+    const files = unzip(bytes).map((entry) => entry.name)
+    const config = lab === 3 ? "/vscode/" : "/.vscode/"
+    for (const name of ["tasks.json", "launch.json", "settings.json"]) {
+      assert.ok(
+        files.some((path) => path.endsWith(config + name)),
+        `ЛР${lab}, ${name}`,
+      )
+    }
+    assert.ok(files.some((path) => path.endsWith("/cmake/firmware.cmake")))
+    assert.ok(
+      !files.some((path) =>
+        /\/(build\/|\.pio\/|CMakeUserPresets\.json|platformio\.ini)/.test(path),
+      ),
+    )
+    if (lab === 8) assert.ok(files.some((path) => path.endsWith("/FreeRTOS/tasks.c")))
+  }
+})
+
+test("в архивах совпадают общие модули CMake и шаблоны HAL для ЛР7 и ЛР8", () => {
+  function project(lab: number) {
+    const bytes = archiveBytes(`lab0${lab}/resources/mkvs-26-lr${lab}-resources.zip`)
+    assert.ok(bytes)
+    const files = new Map<string, Buffer>()
+    for (const { name, data } of unzip(bytes)) {
+      const [, root, ...path] = name.split("/")
+      if (lab === 3) files.set([root, ...path].join("/"), data)
+      else if (root.startsWith("template_project_")) files.set(path.join("/"), data)
+    }
+    return files
+  }
+
+  const common = project(4)
+  for (const lab of [3, 5, 6, 7, 8]) {
+    const files = project(lab)
+    for (const path of common.keys()) {
+      if (!path.startsWith("cmake/") || (lab === 3 && path !== "cmake/firmware.cmake")) continue
+      assert.deepStrictEqual(files.get(path), common.get(path), `ЛР${lab}, ${path}`)
+    }
+  }
+  assert.deepStrictEqual(project(7), project(8))
 })

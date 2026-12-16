@@ -39,10 +39,8 @@
     break-inside: avoid;
   }
 
-  // В ЛР1 и ЛР2 страницы сохраняют в PDF для работы без сети. Горизонтальная
-  // прокрутка на бумаге недоступна, длинные команды должны помещаться целиком.
-  body[data-slug^="lab01/"] article pre > code > [data-line],
-  body[data-slug^="lab02/"] article pre > code > [data-line] {
+  // На бумаге и в PDF длинные команды должны помещаться без прокрутки.
+  body[data-slug^="lab"] article pre > code > [data-line] {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     break-inside: avoid;
