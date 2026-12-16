@@ -4,14 +4,9 @@ import { zip, type ZipEntry } from "./mkvs-zip"
 
 // Архивы с файлами работ: откуда берутся и как собираются.
 //
-// Исходники лежат в репозитории, в resources/labNN/ — ровно в том виде, в
-// каком их получит студент. Папку работы можно открыть в PlatformIO и собрать
-// как есть, а правка файла видна обычным диффом.
-//
-// В content/ эти файлы не лежат намеренно: Quartz копирует в public/ КАЖДЫЙ
-// не-markdown файл из content/, и все 184 исходника разъехались бы по сайту
-// поштучно. Поэтому папка своя, а в public/ попадает только архив.
-//
+// В resources/labNN/ файлы расположены так, как их получит студент.
+// В content/ Quartz опубликовал бы их также поштучно.
+
 // Архив нигде не хранится: он собирается в память при сборке сайта и оттуда
 // пишется в public/ (эмиттер MkvsResources). Раньше архивы лежали в
 // content/labNN/resources/ готовыми файлами, и из-за этого историю ветки
@@ -29,22 +24,13 @@ const SOURCE_DIR = "resources"
 // Папка работы — resources/labNN, как и страница content/labNN.
 const LAB_DIR = /^lab(\d+)$/
 
-// Что не попадает в архив, даже если лежит в папке работы.
-//
-// Всё это PlatformIO и редактор создают заново у каждого пользователя, стоит
-// один раз собрать проект прямо в репозитории. Каталог сборки .pio весит больше
-// самого шаблона, а в автогенерируемой конфигурации VS Code остаются
-// абсолютные пути с чужой машины, из-за которых у студента ломается навигация
-// по коду (именно так испорченный архив ЛР4 однажды и уехал на сайт).
-//
-// Список повторяет тот, что PlatformIO сам кладёт в .gitignore нового проекта,
-// поэтому git такие файлы и так не покажет. Здесь он продублирован, чтобы
-// архив не зависел от того, настроен ли .gitignore у того, кто собирает сайт.
-// extensions.json в список не входит: он не генерируется заново и советует
-// студенту поставить нужное расширение.
+// В шаблонах CMake .vscode/launch.json содержит переносимые настройки отладки.
+// Выходные файлы сборки, кеши и локальные настройки в архив не входят.
+
 const GENERATED = [
-  /(^|\/)\.pio\//,
-  /(^|\/)\.vscode\/(c_cpp_properties\.json|launch\.json|ipch\/|\.browse\.c_cpp\.db)/,
+  /(^|\/)(build|\.pio|\.cache)\//,
+  /(^|\/)CMakeUserPresets\.json$/,
+  /(^|\/)\.vscode\/(c_cpp_properties\.json|ipch\/|\.browse\.c_cpp\.db)/,
   /(^|\/)(__pycache__|\.git|node_modules)\//,
   /\.pyc$/,
   /(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$/,
@@ -66,6 +52,8 @@ function walk(dir: string, prefix = ""): string[] {
     a.name < b.name ? -1 : 1,
   )) {
     const relative = prefix ? `${prefix}/${item.name}` : item.name
+    if (GENERATED.some((pattern) => pattern.test(item.isDirectory() ? relative + "/" : relative)))
+      continue
     if (item.isDirectory()) {
       found.push(...walk(join(dir, item.name), relative))
     } else if (item.isFile()) {
@@ -77,8 +65,8 @@ function walk(dir: string, prefix = ""): string[] {
 
 let discovered: Map<string, LabArchive> | null = null
 
-// Работы перечисляются по папкам в resources/: у ЛР3 файлов для проекта нет,
-// и архива у неё тоже нет — как и папки.
+// Список работ соответствует каталогам resources/labNN.
+
 export function labArchives(): Map<string, LabArchive> {
   if (discovered) return discovered
 
@@ -134,7 +122,6 @@ export function archiveBytes(publicPath: string): Buffer | null {
 
   const entries: ZipEntry[] = []
   for (const relative of walk(lab.sourceDir)) {
-    if (GENERATED.some((pattern) => pattern.test(relative))) continue
     entries.push({
       name: `${lab.entryRoot}/${relative}`,
       data: readFileSync(join(lab.sourceDir, relative)),
