@@ -1,0 +1,9 @@
+{
+    "cmake.useCMakePresets": "always",
+    "cmake.configureOnOpen": false,
+    "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
+    "C_Cpp.default.compilerPath": "${env:ARM_GCC_PATH}/arm-none-eabi-gcc.exe",
+    "files.associations": {
+        "*.h": "c"
+    }
+}

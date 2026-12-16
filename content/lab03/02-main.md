@@ -5,77 +5,51 @@ lab: 3
 
 ## Часть 1. Создание и загрузка программы, которая выполняется из памяти SRAM
 
-1. Создайте проект [[glossary/platformio\|PlatformIO]] на базе [[glossary/framework\|фреймворка]] [[glossary/cmsis\|CMSIS]] для отладочной платы [[glossary/nucleo-h745\|ST Nucleo H745ZI-Q]] и процессора Cortex-M7.
+1. Скопируйте свой проект [[lab02/index\|ЛР2]] в новую папку без каталога `build`. Запустите VS Code через `start.bat` из [[download/index\|комплекта]] и откройте эту папку. Из [[lab03/index#Файлы к работе\|архива ЛР3]] добавьте `cmake/firmware.cmake` в `cmake` и замените файлы в `.vscode` содержимым папки `vscode`. Пресет `cm7`, файл инструментов и `cmake/lab02.cmake` оставьте. Сверьте `hse_hz` и `supply` с вашим стендом.
 
-> [!note] Важное примечание
-> Создание проекта с библиотекой [[glossary/vterm\|vterm]] рассмотрено в [[lab02/index\|лабораторной работе №2]]. Допускается взять за основу копию проекта ЛР2, но в этом случае до защиты работы из проекта следует удалить весь невостребованный код и лишние параметры.
+2. В `CMakeLists.txt` задайте имя проекта `lab03`. Оставьте настройки ядра `cm7` и определения библиотек `myled` и `vterm` из ЛР2, включая их каталоги заголовков и связь с `cm7`. Уберите обе программы ЛР2, Unity и команды компоновки. В конце файла будет листинг 1. Если у вашей библиотеки светодиодов другое имя, замените `myled` на него.
 
-2. Добавьте в проект библиотеку `vterm` и разработанную ранее библиотеку управления светодиодами (см. [[lab02/index\|ЛР2]]).
+3. Напишите программу `src/blinker/main.c`, которая мигает жёлтым или зелёным светодиодом. В качестве основы можно взять `hello_led`. В начале `main()` вызовите `__enable_irq()`, если приложение использует прерывания. Загрузчик из части 2 передаёт управление с запрещёнными прерываниями.
 
-3. Создайте программу `blinker`, которая мигает жёлтым или зелёным светодиодом. Исходные коды программы разместите в папке `src/blinker`.
+4. Скопируйте `stm32h745xx_sram1_CM7.ld` из `sdk/Drivers/CMSIS/Device/ST/STM32H7xx/Source/Templates/gcc/linker` комплекта в `system`. Сравните его с `system/h745cm7_flash.ld`. Компоновщик из комплекта понимает `(READONLY)`. В файле для SRAM найдите области `RAM_EXEC` и `RAM`, адрес таблицы векторов и начальное значение указателя стека.
 
-4. Для размещения и выполнения программы в блоке памяти [[glossary/axi-sram\|AXI-SRAM]] воспользуйтесь [[glossary/linker-script\|скриптом компоновщика]] `stm32h745xx_sram1_CM7.ld`. Его можно найти в папке `C:\PlatformIO\packages\framework-cmsis-stm32h7\Source\Templates\gcc\linker\`.
+5. В `system/system.c` найдите запись в `SCB->VTOR`. В этой версии CMSIS макрос `USER_VECT_TAB_ADDRESS` включает перенос таблицы векторов, а `VECT_TAB_SRAM` выбирает [[glossary/axi-sram\|AXI-SRAM]]. Задайте их только для `blinker_ram`. Системный файл компилируется отдельно для каждой программы.
 
-   Скопируйте этот файл в проект, в папку `system`, и подключите его к сборке программы `blinker`.
-
-5. Откройте и изучите файл `stm32h745xx_sram1_CM7.ld`. Таблица векторов прерываний будет размещена по начальному адресу памяти AXI-SRAM. Следовательно, чтобы программа выполнялась, процессору нужно указать этот адрес ТВП вместо адреса `0x00000000`, который он использует после сброса.
-
-   Откройте [[glossary/system-file\|system-файл]] и разберитесь, как макроопределение `VECT_TAB_SRAM` влияет на работу функции `SystemInit()`. Добавьте это макроопределение в сборку программы `blinker` с помощью флага компилятора [[glossary/gcc\|GCC]].
-
-6. Для успешной сборки программы не забудьте удалить из скрипта компоновщика все вхождения `(READONLY)`. Убедитесь, что программа собирается.
-
-7. Операция Upload не подходит для записи программы в оперативную память, поскольку предназначена для записи во FLASH. Поэтому загрузим программу в память AXI-SRAM с помощью отладчика — для этого добавьте в файл проекта параметр `debug_init_cmds`:
+**Листинг 1. Окончание CMakeLists.txt**
 
 <div class="mkvs-retype">
 
-```ini
-debug_init_cmds = target extended-remote $DEBUG_PORT
-                  $LOAD_CMDS
-                  $INIT_BREAK
+```cmake title="CMakeLists.txt" showLineNumbers
+include(cmake/firmware.cmake)
+set(system_sources system/startup.s system/system.c
+                   system/syscalls.c system/sysmem.c)
+set(flash "${CMAKE_CURRENT_SOURCE_DIR}/system/h745cm7_flash.ld")
+set(ram "${CMAKE_CURRENT_SOURCE_DIR}/system/stm32h745xx_sram1_CM7.ld")
+
+firmware(blinker_flash cm7 "${flash}" src/blinker/main.c)
+firmware(blinker_ram cm7 "${ram}" src/blinker/main.c)
+target_compile_definitions(blinker_ram PRIVATE USER_VECT_TAB_ADDRESS VECT_TAB_SRAM)
+target_link_libraries(blinker_flash PRIVATE myled vterm)
+target_link_libraries(blinker_ram PRIVATE myled vterm)
 ```
 
 </div>
 
-8. В результате выполнения первой части должен получиться следующий файл проекта.
+6. Изучите функцию `firmware`. Найдите знакомые по ЛР2 команды `add_executable`, `target_link_options` и `add_custom_command`. Первые три аргумента задают имя цели, ядро и скрипт компоновщика. Остальные аргументы попадают в `ARGN` и задают исходники программы. В терминале комплекта из корня проекта выполните команды по очереди.
 
-**Листинг 1: platformio.ini**
-
-<div class="mkvs-retype">
-
-```ini title="platformio.ini" showLineNumbers
-[platformio]
-description = "пример выполнения из flash и из sram"
-
-[env]
-platform = ststm32
-board = nucleo_h745zi_q
-framework = cmsis
-build_flags = -std=c11 -Wall -Wextra -D CORE_CM7 -DPWR_DIRECT_SMPS_SUPPLY
-board_build.cmsis.startup_file = broken_path
-board_build.cmsis.system_file = broken_path
-monitor_speed = 115200
-test_speed = 115200
-test_framework = custom ; использовать test_custom_runner.py в папке test
-build_type = debug
-debug_init_cmds = target extended-remote $DEBUG_PORT
-                  $LOAD_CMDS
-                  $INIT_BREAK
-
-[env:blinker_flash]
-build_src_filter = +<$PROJECT_DIR/system/*>
-                   +<blinker/*.c>
-board_build.ldscript = $PROJECT_DIR/system/h745cm7_flash.ld
-
-[env:blinker_ram]
-build_flags = ${env.build_flags} -DVECT_TAB_SRAM
-board_build.ldscript = $PROJECT_DIR/system/stm32h745xx_sram1_CM7.ld
-build_src_filter = +<blinker/*.c>
-                   +<$PROJECT_DIR/system/*>
+```bat
+cmake --preset cm7
+cmake --build --preset cm7 --target blinker_flash blinker_ram
+arm-none-eabi-objdump -h build/cm7/blinker_flash.elf
+arm-none-eabi-objdump -h build/cm7/blinker_ram.elf
 ```
 
-</div>
+   Убедитесь, что адрес `.isr_vector` равен `0x08000000` для Flash и `0x24000000` для AXI-SRAM. Загляните в файлы `.map`. Как изменилась область размещения `.text`?
 
-9. Нажмите клавишу F5, чтобы записать программу в AXI-SRAM и запустить её в режиме отладки. Убедитесь в том, что программа выполняется.
+7. Подготовьте стенд как в [[lab02/02-main\|ЛР2]]. Перед записью убедитесь, что разрешено заменить программу CM7. В **Run and Debug** выберите **blinker_ram (CM7, ST-LINK)** и нажмите F5. Отладчик загрузит ELF и установит SP и PC по первым двум словам таблицы векторов. На остановке в `main` проверьте `SCB->VTOR` по адресу `0xE000ED08`. Продолжите выполнение и проверьте мигание. Завершите отладку нажатием Shift+F5.
+
+> [!warning] Два назначения Flash
+> Программа `blinker_flash` и загрузчик занимают одно и то же начало Flash. Для сравнения достаточно собрать оба варианта `blinker`. Запись `blinker_flash` заменит загрузчик. При отключении питания содержимое AXI-SRAM теряется.
 
 ## Часть 2. Создание программы-загрузчика
 
@@ -98,7 +72,7 @@ build_src_filter = +<blinker/*.c>
 #endif
 
 extern void HardFault_Handler();
-uint32_t bootloader_SP = 0;
+volatile uint32_t bootloader_SP = 0;
 
 static const char *gc_help_msg =
     u8"\n\r┌────────────┬──────────────┬────────────┬────────────┬────────────┬────────┐"
@@ -165,10 +139,7 @@ void do_BootSRAM() {
   // 2) Отключить все прерывания
   __disable_irq();
 
-  // 3) Заменить текущий адрес стека на начальный адрес стека приложения
-  __set_MSP(app_end_stack);
-
-  // 4) Задать новый адрес таблицы векторов прерываний
+  // 3) Задать новый адрес таблицы векторов прерываний
   SCB->VTOR = (uint32_t)app_IV;
 
   // Доп. 2) Заменяем обработчик HardFault в ТВП на собственный
@@ -177,8 +148,10 @@ void do_BootSRAM() {
   // Инвалидация кеша инструкций у ядра Cortex-M7
   SCB_InvalidateICache();
 
-  // 5) Безусловный переход к точке входа
-  __ASM volatile("bx %0" ::"r"(app_entry));
+  // 4) После смены стека сразу передать управление приложению
+  __DSB();
+  __ISB();
+  __ASM volatile("msr msp, %0\n\tbx %1" :: "r"(app_end_stack), "r"(app_entry) : "memory");
 }
 
 void do_UsageFault() {
@@ -205,9 +178,16 @@ void do_User() { puts(u8"\r\nВнезапно выпал снег\n"); }
 
 2. Внимательно изучите код программы и попытайтесь предсказать её поведение.
 
-3. Добавьте в файл проекта окружение `[env:bootloader]` и включите в сборку C-файлы из папки `src/bootloader` и скрипт компоновщика `stm32h745xx_flash_CM7.ld`.
+3. Добавьте в конец `CMakeLists.txt` цель для загрузчика.
 
-4. Соберите программу `bootloader` и запишите её во флеш-память микроконтроллера.
+```cmake
+firmware(bootloader cm7 "${flash}" src/bootloader/main.c)
+target_link_libraries(bootloader PRIVATE vterm)
+```
+
+   Пока обработчик `HardFault_Handler` не определён в отдельном файле, компоновщик использует его слабое определение из `startup.s`.
+
+4. Откройте **Terminal → Run Task…** и выполните **Flash bootloader**. Затем выполните **Load blinker_ram**. Обе задачи сначала собирают выбранную цель. Вторая записывает ELF в AXI-SRAM и сбрасывает МК. После сброса управление получает загрузчик во Flash. Не отключайте питание.
 
 5. Запустите [[glossary/serial-monitor\|Serial Monitor]]. В окне монитора нажмите пробел — на экран будут выведены меню и приглашение ввести команду (рисунок 1).
 
@@ -217,7 +197,7 @@ void do_User() { puts(u8"\r\nВнезапно выпал снег\n"); }
 
 6. Нажмите клавишу с цифрой 6, чтобы выполнить тестовый пункт меню.
 
-7. Нажмите клавишу с цифрой 1, чтобы запустить программу `blinker`, загруженную ранее с помощью отладчика.
+7. После успешной записи приложения нажмите клавишу 1. Убедитесь, что `blinker` мигает. Если питание отключалось, повторите **Load blinker_ram** перед командой 1.
 
 ## Часть 3. Реализация обработчиков исключений
 
@@ -230,7 +210,7 @@ void do_User() { puts(u8"\r\nВнезапно выпал снег\n"); }
 #include <stdio.h>
 #include <vterm.h>
 
-extern uint32_t bootloader_SP;
+extern volatile uint32_t bootloader_SP;
 
 void MemManage_Handler() {
   puts("\r\nMemory Management Fault exception!");
@@ -258,7 +238,11 @@ void HardFault_Handler() {
 }
 ```
 
-2. Проанализируйте код реализации обработчиков.
+2. Подключите обработчики к загрузчику в конце `CMakeLists.txt` и повторите **Flash bootloader**. Проанализируйте код реализации обработчиков.
+
+```cmake
+target_sources(bootloader PRIVATE src/bootloader/fault_handlers.c)
+```
 
    2.1. Имена функций-обработчиков совпадают с именами функций ТВП в [[glossary/startup-file\|startup-файле]].
 

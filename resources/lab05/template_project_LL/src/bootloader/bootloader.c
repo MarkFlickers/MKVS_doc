@@ -117,12 +117,11 @@ void do_BootSRAM(void) {
     printf(u8"\r\n Запуск приложения по адресу %p...\n\n", app_entry);
     bootloader_SP = __get_MSP();
     __disable_irq();
-    __set_MSP(app_end_stack);
     SCB->VTOR = (uint32_t)app_IV;
     NVIC_SetVector(HardFault_IRQn, (uint32_t)HardFault_Handler);
     __DSB();
     __ISB();
-    __ASM volatile("bx %0" ::"r"(app_entry));
+    __ASM volatile("msr msp, %0\n\tbx %1" :: "r"(app_end_stack), "r"(app_entry) : "memory");
     while (1) {
     }
 }

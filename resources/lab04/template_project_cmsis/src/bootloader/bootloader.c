@@ -14,7 +14,7 @@
 #define NO_KEYPRESSED UINT8_MAX
 #define NUM_COMMANDS 6
 
-uint32_t bootloader_SP = 0;
+volatile uint32_t bootloader_SP = 0;
 void HardFault_Handler(void);
 bool check_app_in_ram_is_valid(void);
 void do_BootSRAM(void);
@@ -91,12 +91,11 @@ void do_BootSRAM(void) {
     void* app_entry = (void*)(*((uint32_t*)(APP_SRAM_OFFSET + 4)));
     bootloader_SP = __get_MSP();
     __disable_irq();
-    __set_MSP(app_end_stack);
     SCB->VTOR = (uint32_t)app_IV;
     NVIC_SetVector(HardFault_IRQn, (uint32_t)HardFault_Handler);
     SCB_CleanDCache();
     SCB_InvalidateICache();
-    __ASM volatile("bx %0" ::"r"(app_entry));
+    __ASM volatile("msr msp, %0\n\tbx %1" :: "r"(app_end_stack), "r"(app_entry) : "memory");
     while (1) {
     }
 }

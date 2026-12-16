@@ -1,0 +1,79 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "app_in_ram (CM7, ST-LINK)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "stlink",
+            "device": "STM32H745ZI",
+            "interface": "swd",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/board/app_in_ram.elf",
+            "svdFile": "${env:MKVS_TOOLCHAIN_ROOT}/sdk/Drivers/svd/STM32H745_CM7.svd",
+            "runToEntryPoint": "main",
+            "preLaunchTask": "Build app_in_ram",
+            "serverpath": "${env:STLINK_GDB_SERVER}",
+            "stm32cubeprogrammer": "${env:STM32CUBE_PROGRAMMER}",
+            "armToolchainPath": "${env:ARM_GCC_PATH}",
+            "gdbPath": "${env:ARM_GCC_PATH}/arm-none-eabi-gdb.exe",
+            "overrideLaunchCommands": [
+                "monitor reset",
+                "load",
+                "set $sp = *(unsigned int *)0x24000000",
+                "set $pc = *(unsigned int *)0x24000004"
+            ]
+        },
+        {
+            "name": "app_in_flash (CM7, ST-LINK)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "stlink",
+            "device": "STM32H745ZI",
+            "interface": "swd",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/board/app_in_flash.elf",
+            "svdFile": "${env:MKVS_TOOLCHAIN_ROOT}/sdk/Drivers/svd/STM32H745_CM7.svd",
+            "runToEntryPoint": "main",
+            "preLaunchTask": "Build app_in_flash",
+            "serverpath": "${env:STLINK_GDB_SERVER}",
+            "stm32cubeprogrammer": "${env:STM32CUBE_PROGRAMMER}",
+            "armToolchainPath": "${env:ARM_GCC_PATH}",
+            "gdbPath": "${env:ARM_GCC_PATH}/arm-none-eabi-gdb.exe"
+        },
+        {
+            "name": "bootloader (CM7, ST-LINK)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "stlink",
+            "device": "STM32H745ZI",
+            "interface": "swd",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/board/bootloader.elf",
+            "svdFile": "${env:MKVS_TOOLCHAIN_ROOT}/sdk/Drivers/svd/STM32H745_CM7.svd",
+            "runToEntryPoint": "main",
+            "preLaunchTask": "Build bootloader",
+            "serverpath": "${env:STLINK_GDB_SERVER}",
+            "stm32cubeprogrammer": "${env:STM32CUBE_PROGRAMMER}",
+            "armToolchainPath": "${env:ARM_GCC_PATH}",
+            "gdbPath": "${env:ARM_GCC_PATH}/arm-none-eabi-gdb.exe"
+        },
+        {
+            "name": "test_systim (CM7, ST-LINK)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "stlink",
+            "device": "STM32H745ZI",
+            "interface": "swd",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/board/test_systim.elf",
+            "svdFile": "${env:MKVS_TOOLCHAIN_ROOT}/sdk/Drivers/svd/STM32H745_CM7.svd",
+            "runToEntryPoint": "main",
+            "preLaunchTask": "Build test_systim",
+            "serverpath": "${env:STLINK_GDB_SERVER}",
+            "stm32cubeprogrammer": "${env:STM32CUBE_PROGRAMMER}",
+            "armToolchainPath": "${env:ARM_GCC_PATH}",
+            "gdbPath": "${env:ARM_GCC_PATH}/arm-none-eabi-gdb.exe"
+        }
+    ]
+}

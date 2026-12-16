@@ -1,0 +1,62 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "blinker_ram (CM7, ST-LINK)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "stlink",
+            "device": "STM32H745ZI",
+            "interface": "swd",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/cm7/blinker_ram.elf",
+            "svdFile": "${env:MKVS_TOOLCHAIN_ROOT}/sdk/Drivers/svd/STM32H745_CM7.svd",
+            "runToEntryPoint": "main",
+            "preLaunchTask": "Build blinker_ram",
+            "serverpath": "${env:STLINK_GDB_SERVER}",
+            "stm32cubeprogrammer": "${env:STM32CUBE_PROGRAMMER}",
+            "armToolchainPath": "${env:ARM_GCC_PATH}",
+            "gdbPath": "${env:ARM_GCC_PATH}/arm-none-eabi-gdb.exe",
+            "overrideLaunchCommands": [
+                "monitor reset",
+                "load",
+                "set $sp = *(unsigned int *)0x24000000",
+                "set $pc = *(unsigned int *)0x24000004"
+            ]
+        },
+        {
+            "name": "blinker_flash (CM7, ST-LINK)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "stlink",
+            "device": "STM32H745ZI",
+            "interface": "swd",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/cm7/blinker_flash.elf",
+            "svdFile": "${env:MKVS_TOOLCHAIN_ROOT}/sdk/Drivers/svd/STM32H745_CM7.svd",
+            "runToEntryPoint": "main",
+            "preLaunchTask": "Build blinker_flash",
+            "serverpath": "${env:STLINK_GDB_SERVER}",
+            "stm32cubeprogrammer": "${env:STM32CUBE_PROGRAMMER}",
+            "armToolchainPath": "${env:ARM_GCC_PATH}",
+            "gdbPath": "${env:ARM_GCC_PATH}/arm-none-eabi-gdb.exe"
+        },
+        {
+            "name": "bootloader (CM7, ST-LINK)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "stlink",
+            "device": "STM32H745ZI",
+            "interface": "swd",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/cm7/bootloader.elf",
+            "svdFile": "${env:MKVS_TOOLCHAIN_ROOT}/sdk/Drivers/svd/STM32H745_CM7.svd",
+            "runToEntryPoint": "main",
+            "preLaunchTask": "Build bootloader",
+            "serverpath": "${env:STLINK_GDB_SERVER}",
+            "stm32cubeprogrammer": "${env:STM32CUBE_PROGRAMMER}",
+            "armToolchainPath": "${env:ARM_GCC_PATH}",
+            "gdbPath": "${env:ARM_GCC_PATH}/arm-none-eabi-gdb.exe"
+        }
+    ]
+}

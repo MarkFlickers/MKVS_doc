@@ -1,0 +1,126 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Configure",
+            "type": "process",
+            "command": "cmake",
+            "args": [
+                "--preset",
+                "cm7"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": "$gcc"
+        },
+        {
+            "label": "Build blinker_ram",
+            "type": "process",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "--preset",
+                "cm7",
+                "--target",
+                "blinker_ram"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": "$gcc",
+            "dependsOn": "Configure"
+        },
+        {
+            "label": "Load blinker_ram",
+            "type": "process",
+            "command": "${env:STM32CUBE_PROGRAMMER}/STM32_Programmer_CLI.exe",
+            "args": [
+                "-c",
+                "port=SWD",
+                "mode=UR",
+                "-w",
+                "${workspaceFolder}/build/cm7/blinker_ram.elf",
+                "-v",
+                "-rst"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [],
+            "dependsOn": "Build blinker_ram"
+        },
+        {
+            "label": "Build blinker_flash",
+            "type": "process",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "--preset",
+                "cm7",
+                "--target",
+                "blinker_flash"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": "$gcc",
+            "dependsOn": "Configure"
+        },
+        {
+            "label": "Flash blinker_flash",
+            "type": "process",
+            "command": "${env:STM32CUBE_PROGRAMMER}/STM32_Programmer_CLI.exe",
+            "args": [
+                "-c",
+                "port=SWD",
+                "mode=UR",
+                "-w",
+                "${workspaceFolder}/build/cm7/blinker_flash.elf",
+                "-v",
+                "-rst"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [],
+            "dependsOn": "Build blinker_flash"
+        },
+        {
+            "label": "Build bootloader",
+            "type": "process",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "--preset",
+                "cm7",
+                "--target",
+                "bootloader"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": "$gcc",
+            "dependsOn": "Configure"
+        },
+        {
+            "label": "Flash bootloader",
+            "type": "process",
+            "command": "${env:STM32CUBE_PROGRAMMER}/STM32_Programmer_CLI.exe",
+            "args": [
+                "-c",
+                "port=SWD",
+                "mode=UR",
+                "-w",
+                "${workspaceFolder}/build/cm7/bootloader.elf",
+                "-v",
+                "-rst"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [],
+            "dependsOn": "Build bootloader"
+        }
+    ]
+}
