@@ -33,40 +33,29 @@
 /**
   * @brief This is the list of modules to be used in the HAL driver
   */
-
 #define HAL_MODULE_ENABLED
-#define HAL_CORTEX_MODULE_ENABLED
-#define HAL_DMA_MODULE_ENABLED
-#define HAL_EXTI_MODULE_ENABLED
-#define HAL_GPIO_MODULE_ENABLED
-#define HAL_RCC_MODULE_ENABLED
-#define HAL_UART_MODULE_ENABLED
-#define HAL_USART_MODULE_ENABLED
-#define HAL_TIM_MODULE_ENABLED
-
-// #define HAL_MODULE_ENABLED
 // #define HAL_ADC_MODULE_ENABLED
 // #define HAL_CEC_MODULE_ENABLED
 // #define HAL_COMP_MODULE_ENABLED
 // #define HAL_CORDIC_MODULE_ENABLED
-// #define HAL_CORTEX_MODULE_ENABLED
+#define HAL_CORTEX_MODULE_ENABLED
 // #define HAL_CRC_MODULE_ENABLED
 // #define HAL_CRYP_MODULE_ENABLED
 // #define HAL_DAC_MODULE_ENABLED
 // #define HAL_DCMI_MODULE_ENABLED
 // #define HAL_DFSDM_MODULE_ENABLED
-// #define HAL_DMA_MODULE_ENABLED
+#define HAL_DMA_MODULE_ENABLED
 // #define HAL_DMA2D_MODULE_ENABLED
 // #define HAL_DTS_MODULE_ENABLED
 // #define HAL_DSI_MODULE_ENABLED
 // #define HAL_ETH_MODULE_ENABLED
-// /* #define HAL_ETH_LEGACY_MODULE_ENABLED */
-// #define HAL_EXTI_MODULE_ENABLED
+/* #define HAL_ETH_LEGACY_MODULE_ENABLED */
+#define HAL_EXTI_MODULE_ENABLED
 // #define HAL_FDCAN_MODULE_ENABLED
-// #define HAL_FLASH_MODULE_ENABLED
+#define HAL_FLASH_MODULE_ENABLED
 // #define HAL_GFXMMU_MODULE_ENABLED
 // #define HAL_FMAC_MODULE_ENABLED
-// #define HAL_GPIO_MODULE_ENABLED
+#define HAL_GPIO_MODULE_ENABLED
 // #define HAL_HASH_MODULE_ENABLED
 // #define HAL_HCD_MODULE_ENABLED
 // #define HAL_HRTIM_MODULE_ENABLED
@@ -91,7 +80,7 @@
 // #define HAL_PSSI_MODULE_ENABLED
 // #define HAL_QSPI_MODULE_ENABLED
 // #define HAL_RAMECC_MODULE_ENABLED
-// #define HAL_RCC_MODULE_ENABLED
+#define HAL_RCC_MODULE_ENABLED
 // #define HAL_RNG_MODULE_ENABLED
 // #define HAL_RTC_MODULE_ENABLED
 // #define HAL_SAI_MODULE_ENABLED
@@ -104,9 +93,9 @@
 // #define HAL_SPI_MODULE_ENABLED
 // #define HAL_SRAM_MODULE_ENABLED
 // #define HAL_SWPMI_MODULE_ENABLED
-// #define HAL_TIM_MODULE_ENABLED
-// #define HAL_UART_MODULE_ENABLED
-// #define HAL_USART_MODULE_ENABLED
+#define HAL_TIM_MODULE_ENABLED
+#define HAL_UART_MODULE_ENABLED
+#define HAL_USART_MODULE_ENABLED
 // #define HAL_WWDG_MODULE_ENABLED
 
 /* ########################## Oscillator Values adaptation ####################*/
@@ -187,7 +176,7 @@
 #define  USE_HAL_ADC_REGISTER_CALLBACKS     0U /* ADC register callback disabled     */
 #define  USE_HAL_CEC_REGISTER_CALLBACKS     0U /* CEC register callback disabled     */
 #define  USE_HAL_COMP_REGISTER_CALLBACKS    0U /* COMP register callback disabled    */
-#define  USE_HAL_CORDIC_REGISTER_CALLBACKS  0U /* CORDIC register callback disabled  */ 
+#define  USE_HAL_CORDIC_REGISTER_CALLBACKS  0U /* CORDIC register callback disabled  */
 #define  USE_HAL_CRYP_REGISTER_CALLBACKS    0U /* CRYP register callback disabled    */
 #define  USE_HAL_DAC_REGISTER_CALLBACKS     0U /* DAC register callback disabled     */
 #define  USE_HAL_DCMI_REGISTER_CALLBACKS    0U /* DCMI register callback disabled    */
@@ -197,7 +186,7 @@
 #define  USE_HAL_DTS_REGISTER_CALLBACKS     0U /* DTS register callback disabled     */
 #define  USE_HAL_ETH_REGISTER_CALLBACKS     0U /* ETH register callback disabled     */
 #define  USE_HAL_FDCAN_REGISTER_CALLBACKS   0U /* FDCAN register callback disabled   */
-#define  USE_HAL_FMAC_REGISTER_CALLBACKS    0U /* FMAC register callback disabled  */ 
+#define  USE_HAL_FMAC_REGISTER_CALLBACKS    0U /* FMAC register callback disabled  */
 #define  USE_HAL_NAND_REGISTER_CALLBACKS    0U /* NAND register callback disabled    */
 #define  USE_HAL_NOR_REGISTER_CALLBACKS     0U /* NOR register callback disabled     */
 #define  USE_HAL_SDRAM_REGISTER_CALLBACKS   0U /* SDRAM register callback disabled   */
@@ -510,10 +499,11 @@
  #include "stm32h7xx_hal_hcd.h"
 #endif /* HAL_HCD_MODULE_ENABLED */
 
-
 /* Exported macro ------------------------------------------------------------*/
-
 #include "stm32_assert.h"
 
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* STM32H7xx_HAL_CONF_H */

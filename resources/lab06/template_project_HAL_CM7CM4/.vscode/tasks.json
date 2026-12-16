@@ -1,0 +1,162 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Configure",
+            "type": "process",
+            "command": "cmake",
+            "args": [
+                "--preset",
+                "board"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": "$gcc"
+        },
+        {
+            "label": "Build app_in_ram",
+            "type": "process",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "--preset",
+                "board",
+                "--target",
+                "app_in_ram"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": "$gcc",
+            "dependsOn": "Configure"
+        },
+        {
+            "label": "Load app_in_ram",
+            "type": "process",
+            "command": "${env:STM32CUBE_PROGRAMMER}/STM32_Programmer_CLI.exe",
+            "args": [
+                "-c",
+                "port=SWD",
+                "mode=UR",
+                "-w",
+                "${workspaceFolder}/build/board/app_in_ram.elf",
+                "-v",
+                "-rst"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [],
+            "dependsOn": "Build app_in_ram"
+        },
+        {
+            "label": "Build app_in_flash",
+            "type": "process",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "--preset",
+                "board",
+                "--target",
+                "app_in_flash"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": "$gcc",
+            "dependsOn": "Configure"
+        },
+        {
+            "label": "Flash app_in_flash",
+            "type": "process",
+            "command": "${env:STM32CUBE_PROGRAMMER}/STM32_Programmer_CLI.exe",
+            "args": [
+                "-c",
+                "port=SWD",
+                "mode=UR",
+                "-w",
+                "${workspaceFolder}/build/board/app_in_flash.elf",
+                "-v",
+                "-rst"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [],
+            "dependsOn": "Build app_in_flash"
+        },
+        {
+            "label": "Build bootloader",
+            "type": "process",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "--preset",
+                "board",
+                "--target",
+                "bootloader"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": "$gcc",
+            "dependsOn": "Configure"
+        },
+        {
+            "label": "Flash bootloader",
+            "type": "process",
+            "command": "${env:STM32CUBE_PROGRAMMER}/STM32_Programmer_CLI.exe",
+            "args": [
+                "-c",
+                "port=SWD",
+                "mode=UR",
+                "-w",
+                "${workspaceFolder}/build/board/bootloader.elf",
+                "-v",
+                "-rst"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [],
+            "dependsOn": "Build bootloader"
+        },
+        {
+            "label": "Build cm4app_in_flash",
+            "type": "process",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "--preset",
+                "board",
+                "--target",
+                "cm4app_in_flash"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": "$gcc",
+            "dependsOn": "Configure"
+        },
+        {
+            "label": "Flash cm4app_in_flash",
+            "type": "process",
+            "command": "${env:STM32CUBE_PROGRAMMER}/STM32_Programmer_CLI.exe",
+            "args": [
+                "-c",
+                "port=SWD",
+                "mode=UR",
+                "-w",
+                "${workspaceFolder}/build/board/cm4app_in_flash.elf",
+                "-v",
+                "-rst"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [],
+            "dependsOn": "Build cm4app_in_flash"
+        }
+    ]
+}

@@ -5,7 +5,7 @@ lab: 6
 
 Это тот же [[glossary/bootloader\|загрузчик]], который разрабатывался в [[lab03/index\|ЛР3]], дополненный командой запуска второго ядра — **2 (Run CM4)**. Она понадобится в настоящей работе, чтобы вывести ядро Cortex-M4 из состояния ожидания и запустить хоккугенератор.
 
-Загрузчик собирается отдельным окружением `bootloader` с фреймворком `cmsis` — библиотеки HAL и LL ему не нужны. Файлы лежат в архиве с [[lab06/index#Файлы к работе\|файлами работы]]; здесь они приведены целиком.
+Цель CMake `bootloader` использует CMSIS, `led` и `vterm`. Драйверы HAL и LL ей не нужны. Файлы лежат в архиве с [[lab06/index#Файлы к работе\|файлами работы]]; здесь они приведены целиком.
 
 **Листинг 7: src/bootloader/dwt.h**
 
@@ -168,12 +168,11 @@ void do_BootSRAM(void) {
     printf(u8"\r\n Запуск приложения по адресу %p...\n\n", app_entry);
     bootloader_SP = __get_MSP();
     __disable_irq();
-    __set_MSP(app_end_stack);
     SCB->VTOR = (uint32_t)app_IV;
     NVIC_SetVector(HardFault_IRQn, (uint32_t)HardFault_Handler);
     __DSB();
     __ISB();
-    __ASM volatile("bx %0" ::"r"(app_entry));
+    __ASM volatile("msr msp, %0\n\tbx %1" :: "r"(app_end_stack), "r"(app_entry) : "memory");
     while (1) {
     }
 }

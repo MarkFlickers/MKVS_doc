@@ -5,117 +5,87 @@ lab: 6
 
 ## Часть 1. Создание учебного проекта
 
-> [!note] Можно не создавать проект вручную
-> Все перечисленные ниже файлы уже собраны в шаблоне `template_project_HAL_CM7CM4` из архива [[lab06/index#Файлы к работе\|файлов к работе]]. Если взять шаблон за основу, достаточно скопировать его в свою рабочую папку и перейти к [[lab06/02-main#Часть 2. Конфигурация библиотеки HAL\|части 2]]. Шаги ниже нужны тем, кто хочет собрать проект с нуля и разобраться, из чего он состоит.
+Два ядра исполняют разные программы. Хоккугенератор на CM4 отправляет строки через UART5. Приложение на CM7 принимает их через USART2 и выводит результат через USART3. У каждой программы своя таблица векторов, свой стек и свои обработчики прерываний.
 
-1. Создайте папку с названием проекта и откройте её в [[glossary/vscode\|VS Code]].
+1. Скопируйте `template_project_HAL_CM7CM4` из [[lab06/index#Файлы к работе\|архива ЛР6]] и откройте копию в VS Code через `start.bat`. Если собираете проект вручную, создайте пустой каталог. Скопируйте в него из шаблона `.vscode`, `cmake`, `CMakePresets.json`, `lib` и `src`. Создайте `include`. В `src/bootloader` находятся [[lab06/07-appendix-bootloader\|загрузчик]] и `dwt.h`. Назначение `lib/nuc745_utils` разобрано в [[lab06/08-appendix-hal-helpers\|приложении 2]].
 
-2. Создайте в проекте папки `lib`, `include`, `system`, `src/bootloader`, `src/cm4app` и `src/cm7app`.
+2. Сравните с ЛР4 файл `cmake/board.cmake`. Функция `stm32_core` задаёт параметры компилятора и компоновщика для конкретного ядра. Вызов для CM7 уже есть в этом файле. Для CM4 понадобится другой набор инструкций и другой блок вычислений с плавающей точкой.
 
-3. Скопируйте в папку `system` [[glossary/linker-script\|скрипты компоновщика]]:
+3. Изучите `CMakeLists.txt` или создайте его по листингу 1 при ручной сборке. Сверьте `hse_hz` и `supply` с вашим стендом по ЛР2. Исходные файлы драйверов добавлены к интерфейсной библиотеке `hal`. Поэтому для каждого приложения они компилируются с флагами соответствующего ядра.
 
-   - `stm32h745xx_sram1_CM7.ld`, `stm32h745xx_flash_CM7.ld` и `stm32h745xx_flash_CM4.ld` — из каталога `C:\PlatformIO\packages\framework-cmsis-stm32h7\Source\Templates\gcc\linker`;
-   - `STM32H745ZITX_M7_FLASH.ld` — из каталога `C:\PlatformIO\packages\tool-ldscripts-ststm32\stm32h7`.
+**Листинг 1. CMakeLists.txt**
 
-   Корень пути зависит от того, куда установлен [[glossary/platformio\|PlatformIO]]; в учебном классе это `C:\PioVScPort\platformio`.
+```cmake title="CMakeLists.txt" showLineNumbers
+cmake_minimum_required(VERSION 3.25)
+project(lab06 LANGUAGES C ASM)
 
-4. Удалите в скопированных файлах директивы `(READONLY)`: используемая версия [[glossary/linker\|компоновщика]] их не поддерживает.
+# Сверьте с вашим стендом по ЛР2 до первой записи.
+set(hse_hz 8000000)
+set(supply USE_PWR_DIRECT_SMPS_SUPPLY)
+include(cmake/board.cmake)
 
-5. Скопируйте в папку `system` [[glossary/startup-file\|startup-файл]] `startup_stm32h745xx.s` и [[glossary/system-file\|system-файл]] `system_stm32h7xx_dualcore_bootcm7_cm4gated.c` из проекта предыдущей лабораторной работы.
+add_library(io INTERFACE)
+target_sources(io INTERFACE lib/led/led.c lib/vterm/vterm.c)
+target_include_directories(io INTERFACE lib/led lib/vterm)
 
-6. Создайте файл `platformio.ini` с содержимым листинга 1 и укажите в параметре `description` свою группу, фамилию и номер лабораторной работы.
+firmware(bootloader cm7 "${flash}" src/bootloader/bootloader.c)
+target_link_libraries(bootloader PRIVATE io)
 
-**Листинг 1: platformio.ini**
+add_library(hal INTERFACE)
+target_include_directories(hal INTERFACE include "${drivers}/Inc")
+target_compile_definitions(hal INTERFACE USE_HAL_DRIVER USE_FULL_ASSERT)
+target_sources(hal INTERFACE "${drivers}/Src/stm32h7xx_hal.c")
+foreach(module IN ITEMS cortex dma dma_ex exti flash flash_ex gpio rcc rcc_ex tim tim_ex uart uart_ex usart usart_ex)
+    target_sources(hal INTERFACE "${drivers}/Src/stm32h7xx_hal_${module}.c")
+endforeach()
 
-```ini title="platformio.ini" showLineNumbers
-[platformio]
-description = "template project with stm32cube"
-default_envs = cm7app_in_ram
+add_library(app INTERFACE)
+target_link_libraries(app INTERFACE io hal)
+target_include_directories(app INTERFACE lib/nuc745_utils)
+target_sources(app INTERFACE
+    lib/nuc745_utils/boot_guard.c lib/nuc745_utils/error_state.c
+    lib/nuc745_utils/gcc_assert.c lib/nuc745_utils/hal_helpers.c
+    "${drivers}/Src/stm32h7xx_ll_utils.c"
+)
 
-; глобальные и общие параметры
-[env]
-platform = ststm32
-board = nucleo_h745zi_q
-framework = stm32cube
-board_build.stm32cube.custom_system_setup = yes  ; свои startup- и system-файлы из папки system
-board_build.stm32cube.custom_config_header = yes ; свой stm32h7xx_hal_conf.h
-monitor_speed = 115200
-test_speed = 115200
-test_filter = target/*
-test_framework = custom ; использовать test_custom_runner.py из папки test
-check_tool = cppcheck
-check_flags = cppcheck:--enable=all --suppress=unusedFunction
-build_type = debug
-debug_init_cmds = target extended-remote $DEBUG_PORT
-                $LOAD_CMDS
-                $INIT_BREAK
-build_flags = -std=c11 -Wall -Wextra
-    -D PWR_DIRECT_SMPS_SUPPLY -D HSE_VALUE=8000000 -D USE_FULL_ASSERT
+file(GLOB app_sources CONFIGURE_DEPENDS src/cm7app/*.c)
+firmware(app_in_ram cm7 "${ram}" ${app_sources})
+target_compile_definitions(app_in_ram PRIVATE USER_VECT_TAB_ADDRESS VECT_TAB_SRAM)
+firmware(app_in_flash cm7 "${flash}" ${app_sources})
+target_link_libraries(app_in_ram PRIVATE app)
+target_link_libraries(app_in_flash PRIVATE app)
 
-; приложение для Cortex-M7, запуск из AXI-SRAM, исходные коды в src/cm7app/*
-[env:cm7app_in_ram]
-build_src_filter = +<cm7app/*.c> +<$PROJECT_DIR/system/*>
-check_src_filters = +<src/cm7app/*.c>
-board_build.ldscript = $PROJECT_DIR/system/stm32h745xx_sram1_CM7.ld
-build_flags = ${env.build_flags} -D CORE_CM7 -D VECT_TAB_SRAM -D USER_VECT_TAB_ADDRESS
-upload_protocol = custom ; загрузка не во FLASH, а в AXI-SRAM
-; upload_command записывается одной строкой, без переносов
-upload_command = openocd -f interface/stlink.cfg -f target/stm32h7x_dual_bank.cfg -c "init; halt; load_image .pio/build/cm7app_in_ram/firmware.bin 0x24000000; verify_image .pio/build/cm7app_in_ram/firmware.bin 0x24000000; reset; exit"
-
-; приложение для Cortex-M7, запуск из FLASH BANK-1, исходные коды в src/cm7app/*
-[env:cm7app_in_flash]
-build_src_filter = +<cm7app/*.c> +<$PROJECT_DIR/system/*>
-check_src_filters = +<src/cm7app/*.c>
-board_build.ldscript = $PROJECT_DIR/system/STM32H745ZITX_M7_FLASH.ld
-build_flags = ${env.build_flags} -D CORE_CM7
-
-; приложение для Cortex-M4, запуск из FLASH BANK-2, исходные коды в src/cm4app/*
-[env:cm4app_in_flash]
-build_src_filter = +<cm4app/*.c> +<$PROJECT_DIR/system/*>
-check_src_filters = +<src/cm4app/*.c>
-board_build.ldscript = $PROJECT_DIR/system/stm32h745xx_flash_CM4.ld
-build_flags = ${env.build_flags} -D CORE_CM4
-
-; загрузчик, запуск из FLASH BANK-1; умеет запускать приложение из AXI-SRAM и ядро Cortex-M4
-[env:bootloader]
-framework = cmsis
-board_build.cmsis.startup_file = broken_path
-board_build.cmsis.system_file = broken_path
-build_src_filter = +<bootloader/*.c> +<$PROJECT_DIR/system/*>
-check_src_filters = +<src/bootloader/*.c>
-board_build.ldscript = $PROJECT_DIR/system/stm32h745xx_flash_CM7.ld
-build_flags = ${env.build_flags} -D CORE_CM7
+# Цель появится после добавления исходников хоккугенератора.
+file(GLOB cm4_sources CONFIGURE_DEPENDS src/cm4app/*.c)
+if(cm4_sources)
+    stm32_core(cm4 cortex-m4 fpv4-sp-d16)
+    firmware(cm4app_in_flash cm4 "${linker}/stm32h745xx_flash_CM4.ld" ${cm4_sources})
+    target_link_libraries(cm4app_in_flash PRIVATE hal io)
+endif()
 ```
 
-7. Скопируйте в папку `lib` библиотеки, разработанные в предыдущих лабораторных работах, — но без библиотеки LL: её файлы фреймворк `stm32cube` добавляет в сборку сам.
-
-8. Поместите код [[glossary/bootloader\|загрузчика]] в файл `src/bootloader/bootloader.c`, скопировав листинг из [[lab06/07-appendix-bootloader\|приложения 1]].
-
-9. Добавьте в проект библиотеку `lib/nuc745_utils` с кодом из [[lab06/08-appendix-hal-helpers\|приложения 2]]. В ней собраны вспомогательные функции: аварийное завершение программы и преобразование кодов возврата библиотеки HAL в строки.
-
-10. В [[glossary/command-palette\|палитре команд]] выполните команду **Developer: Reload Window**, чтобы плагин PlatformIO подхватил текущую папку.
+4. В терминале комплекта из корня проекта выполните `cmake --preset board`. Пока в `src/cm4app` нет C-файлов, CMake готовит только программы CM7. Вручную создаваемый проект собирайте после настройки заголовков в части 2.
 
 ## Часть 2. Конфигурация библиотеки HAL
 
-1. Изучите конфигурацию проекта — файл `platformio.ini`.
+1. Сопоставьте вызовы `firmware` со скриптами компоновщика из `sdk/Drivers/CMSIS/Device/ST/STM32H7xx/Source/Templates/gcc/linker`.
 
-   1.1. Окружение сборки `cm4app_in_flash` предназначено для компиляции программы для процессорного ядра Cortex-M4. Файлы с исходным кодом этой программы должны размещаться в папке `src/cm4app`.
+| Цель | Исходники | Начало таблицы векторов |
+| --- | --- | --- |
+| `bootloader` | `src/bootloader`, CMSIS | `0x08000000` |
+| `app_in_ram` | `src/cm7app`, HAL | `0x24000000` |
+| `app_in_flash` | `src/cm7app`, HAL | `0x08000000` |
+| `cm4app_in_flash` | `src/cm4app`, HAL | `0x08100000` |
 
-   1.2. Окружения `cm7app_in_ram` и `cm7app_in_flash` собирают программу для ядра Cortex-M7; её исходные файлы должны размещаться в папке `src/cm7app`.
+   Запись `app_in_flash` заменяет загрузчик. Для совместной работы с загрузчиком собирайте `app_in_ram`. Настройки отладчика CM7 не записывают прошивку CM4.
 
-   1.3. Обратите внимание на параметр `framework`: указан не `cmsis`, как в предыдущих работах, а `stm32cube`. Фреймворк `stm32cube` автоматически добавляет в сборку библиотеки HAL и LL.
+2. Заголовок `include/stm32h7xx_hal_conf.h` выбирает модули HAL. В готовом проекте проверьте настройки. При ручной сборке выполните следующие шаги.
 
-   1.4. Для каждого окружения указан свой скрипт компоновщика.
+   2.1. Найдите в `CMakeLists.txt` определение `USE_HAL_DRIVER` и пути к `include` и `${drivers}/Inc`. Каким целям они передаются?
 
-2. Файл `stm32h7xx_hal_conf.h` служит для конфигурации библиотеки HAL — в нём включаются и отключаются отдельные модули (драйверы). PlatformIO автоматически добавляет в сборку копию шаблона `stm32h7xx_hal_conf_template.h`, в котором включены все модули библиотек HAL и LL. Однако отключение неиспользуемых модулей сократит время сборки и позволит получать более точные подсказки при написании кода.
+   2.2. Скопируйте `sdk/Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_conf_template.h` из комплекта в `include` проекта. Переименуйте файл в `stm32h7xx_hal_conf.h`.
 
-   Добавьте в проект собственный файл конфигурации:
-
-   2.1. Убедитесь, что в глобальном окружении сборки `[env]` задан параметр `board_build.stm32cube.custom_config_header = yes`.
-
-   2.2. Скопируйте файл `stm32h7xx_hal_conf_template.h` из каталога `C:\PlatformIO\packages\framework-stm32cubeh7\Drivers\STM32H7xx_HAL_Driver\Inc` в папку `include` проекта и переименуйте его в `stm32h7xx_hal_conf.h`.
-
-   2.3. Откройте `stm32h7xx_hal_conf.h` и закомментируйте в секции **Module Section** все модули, кроме `HAL_MODULE_ENABLED` и тех, которые понадобятся при решении поставленной задачи:
+   2.3. Откройте `stm32h7xx_hal_conf.h` и закомментируйте в секции **Module Selection** все модули, кроме `HAL_MODULE_ENABLED` и тех, которые понадобятся при решении поставленной задачи:
 
 <div class="mkvs-retype">
 
@@ -124,6 +94,7 @@ build_flags = ${env.build_flags} -D CORE_CM7
 #define HAL_CORTEX_MODULE_ENABLED
 #define HAL_DMA_MODULE_ENABLED
 #define HAL_EXTI_MODULE_ENABLED
+#define HAL_FLASH_MODULE_ENABLED
 #define HAL_GPIO_MODULE_ENABLED
 #define HAL_RCC_MODULE_ENABLED
 #define HAL_TIM_MODULE_ENABLED
@@ -133,7 +104,7 @@ build_flags = ${env.build_flags} -D CORE_CM7
 
 </div>
 
-   2.4. В конце файла `stm32h7xx_hal_conf.h`, перед завершающей директивой `#endif`, замените блок определения макроса `assert_param` на подключение собственного файла:
+   2.4. В разделе **Exported macro** файла `stm32h7xx_hal_conf.h` замените весь блок от `#ifdef  USE_FULL_ASSERT` до `#endif /* USE_FULL_ASSERT */` следующей строкой. Оставьте завершающие директивы для C++ и защиты заголовка от повторного включения.
 
 <div class="mkvs-retype">
 
@@ -159,9 +130,11 @@ build_flags = ${env.build_flags} -D CORE_CM7
 #endif /* USE_FULL_ASSERT */
 ```
 
-4. Убедитесь, что в глобальном окружении `[env]` задан флаг компиляции `-D USE_FULL_ASSERT`. Без него проверки параметров, встроенные в функции HAL и LL, будут выключены.
+4. Проверьте, что `target_compile_definitions(hal INTERFACE ...)` содержит `USE_FULL_ASSERT`. Без него проверки параметров, встроенные в функции HAL и LL, будут выключены.
 
-   Нарушение проверки приводит к вызову функции `__assert_func()` — она определена в библиотеке `lib/nuc745_utils` и выводит в терминал имя файла, номер строки и текст невыполненного условия, после чего останавливает программу.
+   В программе CM7 нарушение проверки приводит к вызову функции `__assert_func()` — она определена в библиотеке `lib/nuc745_utils` и выводит в терминал имя файла, номер строки и текст невыполненного условия, после чего останавливает программу.
+
+5. Выполните `cmake --build --preset board`. В SDK этой версии заголовок Flash нужен также драйверу RCC для настройки задержек доступа к Flash. При ошибке с именем `__HAL_FLASH_GET_LATENCY` проверьте `HAL_FLASH_MODULE_ENABLED`.
 
 ## Часть 3. Хоккугенератор
 
@@ -386,13 +359,23 @@ void HardFault_Handler(void) { error_handler(); }
 
    9.3. Имя обработчика должно в точности совпадать с именем в [[glossary/isr-vector\|таблице векторов прерываний]] из startup-файла. Для пятого приёмопередатчика это `UART5_IRQHandler()`, а не `USART5_IRQHandler()`: при опечатке компоновщик молча оставит в таблице заглушку `Default_Handler`, и обработчик просто не получит управления.
 
-10. Соберите и запустите программу.
+10. Настройте проект заново и проверьте два образа во Flash.
 
-    10.1. В VS Code выберите окружение сборки `cm4app_in_flash`, выполните сборку проекта и загрузите программу в микроконтроллер.
+```bat
+cmake --preset board
+cmake --build --preset board --target cm4app_in_flash bootloader
+arm-none-eabi-objdump -h build/board/cm4app_in_flash.elf
+arm-none-eabi-objdump -h build/board/bootloader.elf
+```
 
-    После загрузки хоккугенератор работать не начнёт: после сброса микроконтроллера ядро Cortex-M4 находится в режиме ожидания (gated).
+   10.1. Сравните адреса `.isr_vector` с таблицей из части 2. Записью программы CM4 вы замените прежнюю прошивку второго ядра, в том числе `cm4_park` из ЛР2, если она была записана.
 
-    10.2. Выберите окружение сборки `bootloader`, выполните сборку и загрузите загрузчик в микроконтроллер. Откройте [[glossary/serial-monitor\|Serial Monitor]] и введите команду **2 (Run CM4)**. Наблюдайте переключение красного светодиода после каждого цикла передачи.
+> [!warning] Режим старта второго ядра
+> Для опыта с командой **Run CM4** нужен стенд, где после сброса запускается CM7, а запуск CM4 отложен до команды первого ядра. Уточните режим у преподавателя до записи. Если оба ядра стартуют сразу, хоккугенератор начнёт работать самостоятельно. Программа ожидания `cm4_park` действует только до замены образа CM4. Выбор system-файла не меняет режим старта. Задачи проекта не меняют Option Bytes.
+
+   10.2. Убедитесь, что на стенде разрешена замена обеих прошивок. Выполните из **Terminal → Run Task…** задачу **Flash cm4app_in_flash**, затем **Flash bootloader**. Откройте [[glossary/serial-monitor\|Serial Monitor]] на 115200 бит/с. В меню введите **2 (Run CM4)**. Наблюдайте переключение красного светодиода после каждого цикла передачи.
+
+   10.3. При выполнении заданий вносите изменения в `src/cm7app`. Для запуска через загрузчик используйте **Load app_in_ram**. После записи МК сбрасывается, а запуск CM4 выполняет уже ваша программа.
 
 ## Часть 4. Хоккуанализатор
 
