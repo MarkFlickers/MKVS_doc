@@ -18,4 +18,4 @@ title: Библиотека vterm
 Кроме них доступны обычные функции `<stdio.h>`: `printf`, `puts`, `putchar`,
 `getchar`, `getc`.
 
-Скорости на обоих концах линии должны совпадать. На хост-компьютере скорость можно задать в [[glossary/serial-monitor\|Serial Monitor]]. В проектах PlatformIO применяются параметры `monitor_speed` и `test_speed` в `platformio.ini`. Функция `vterm_keypressed()` извлекает принятый символ из регистра приёмника.
+Скорости на обоих концах линии должны совпадать. На хост-компьютере скорость можно задать в [[glossary/serial-monitor\|Serial Monitor]]. Функция `vterm_keypressed()` извлекает принятый символ из регистра приёмника.

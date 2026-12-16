@@ -6,17 +6,7 @@ title: Cppcheck
 
 Если [[glossary/cmake\|CMake]] создал базу команд компиляции в каталоге `build/native`, при запуске Cppcheck из корня проекта ключ `--project=build/native/compile_commands.json` указывает путь к этой базе. Из неё анализатор получает сведения об исходных файлах, каталогах заголовочных файлов и макроопределениях. Параметры `--file-filter` ограничивают область анализа. После изменения состава целей базу обновляют повторным конфигурированием.
 
-В проектах [[glossary/platformio\|PlatformIO]] для подключения Cppcheck применяют параметры окружения.
-
-```ini
-check_tool = cppcheck
-check_flags = cppcheck:--enable=all
-  --suppress=missingIncludeSystem
-check_severity = low, medium, high
-```
-
-Через `check_flags` анализатору передаются его собственные ключи, а
-`check_src_filters` задаёт список проверяемых файлов.
+В шаблонах ЛР4–ЛР8 пресет `board` создаёт базу в `build/board/compile_commands.json`.
 
 Проверку на соответствие стандарту [[glossary/misra-c\|MISRA C]] выполняет отдельный дополнительный
 модуль (addon), который подключается ключом `--addon=misra/misra.json`.
