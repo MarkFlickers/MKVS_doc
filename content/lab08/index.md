@@ -35,7 +35,7 @@ title: "Лабораторная работа 08. Основы встраива�
 
 ## Файлы к работе
 
-[Скачать файлы работы](lab08/resources/mkvs-26-lr8-resources.zip)
+[Скачать файлы работы](lab08/resources/mkvs-lr8-resources.zip)
 
 В архиве три папки. В `template_project_HAL_CM7` находится тот же проект для Cortex-M7 с библиотекой HAL, что и в [[lab07/index\|ЛР7]]. В `FreeRTOS` лежат ядро V10.6.2, порт для GCC и Cortex-M7, схема выделения памяти `heap_4` и файл конфигурации. В `display` находится драйвер дисплея [[glossary/ili9488\|ILI9488]] с функциями рисования через [[glossary/spi\|SPI]].
 

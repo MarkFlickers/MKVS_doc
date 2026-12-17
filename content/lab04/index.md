@@ -32,7 +32,7 @@ title: "Лабораторная работа 04. Системный тайме�
 
 ## Файлы к работе
 
-[Скачать файлы работы](lab04/resources/mkvs-26-lr4-resources.zip)
+[Скачать файлы работы](lab04/resources/mkvs-lr4-resources.zip)
 
 В папке `template_project_cmsis` находится проект CMake для CM7. В него входят `led`, [[glossary/vterm\|vterm]], приложение `blinker.c`, загрузчик и набор тестов [[glossary/unity\|Unity]] в `test/target/test_systim`. Тесты измеряют задержки по счётчику тактов [[glossary/dwt\|DWT]].
 

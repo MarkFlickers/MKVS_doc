@@ -11,7 +11,7 @@ import type { QuartzEmitterPlugin } from "../types"
 // не хранятся в репозитории.
 //
 // Путь архива в public/ совпадает с тем, что стоит ссылкой в markdown работы
-// («labNN/resources/mkvs-26-lrN-resources.zip»), поэтому ссылку Quartz
+// («labNN/resources/mkvs-lrN-resources.zip»), поэтому ссылку Quartz
 // обрабатывает как любую другую ссылку на файл рядом со страницей.
 export const MkvsResources: QuartzEmitterPlugin = () => ({
   name: "MkvsResources",

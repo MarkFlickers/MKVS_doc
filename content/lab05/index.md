@@ -33,7 +33,7 @@ title: "Лабораторная работа 05. Контроллер внеш�
 
 ## Файлы к работе
 
-[Скачать файлы работы](lab05/resources/mkvs-26-lr5-resources.zip)
+[Скачать файлы работы](lab05/resources/mkvs-lr5-resources.zip)
 
 В проекте `template_project_LL` подключены драйверы [[glossary/hal-ll\|LL]] из SDK, библиотеки `led`, [[glossary/vterm\|vterm]] и функция `boot_guard()`. Пример в `src/app/main.c` мигает светодиодом. В ходе работы вы замените его программой обработки прерываний EXTI.
 

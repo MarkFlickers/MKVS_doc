@@ -82,12 +82,10 @@ describe("zip", () => {
   })
 
   test("кириллическое имя помечено как UTF-8", () => {
-    const [entry] = unzip(
-      zip([{ name: "МКВС.26 - ЛР5 - Resources/вгляд.c", data: Buffer.alloc(1) }]),
-    )
+    const [entry] = unzip(zip([{ name: "МКВС - ЛР5 - Resources/вгляд.c", data: Buffer.alloc(1) }]))
 
     assert.ok(entry.utf8, "флаг UTF-8 не поднят — имя прочитают как CP437")
-    assert.strictEqual(entry.name, "МКВС.26 - ЛР5 - Resources/вгляд.c")
+    assert.strictEqual(entry.name, "МКВС - ЛР5 - Resources/вгляд.c")
   })
 
   test("длинный текст сжимается, короткий кладётся как есть", () => {
@@ -112,11 +110,23 @@ describe("zip", () => {
   })
 })
 
+function labEntries(lab: number) {
+  const path = `lab0${lab}/resources/mkvs-lr${lab}-resources.zip`
+  const bytes = archiveBytes(path)
+  assert.ok(bytes, path)
+  return unzip(bytes)
+}
+
+test("имена архива и его корневой папки зависят только от номера работы", () => {
+  for (let lab = 1; lab <= 8; lab++) {
+    const roots = new Set(labEntries(lab).map(({ name }) => name.split("/")[0]))
+    assert.deepStrictEqual([...roots], [`МКВС - ЛР${lab} - Resources`])
+  }
+})
+
 test("архивы ЛР3–ЛР8 сохраняют конфигурации запуска и не содержат локальных сборок", () => {
   for (let lab = 3; lab <= 8; lab++) {
-    const bytes = archiveBytes(`lab0${lab}/resources/mkvs-26-lr${lab}-resources.zip`)
-    assert.ok(bytes)
-    const files = unzip(bytes).map((entry) => entry.name)
+    const files = labEntries(lab).map((entry) => entry.name)
     const config = lab === 3 ? "/vscode/" : "/.vscode/"
     for (const name of ["tasks.json", "launch.json", "settings.json"]) {
       assert.ok(
@@ -136,10 +146,8 @@ test("архивы ЛР3–ЛР8 сохраняют конфигурации з�
 
 test("в архивах совпадают общие модули CMake и шаблоны HAL для ЛР7 и ЛР8", () => {
   function project(lab: number) {
-    const bytes = archiveBytes(`lab0${lab}/resources/mkvs-26-lr${lab}-resources.zip`)
-    assert.ok(bytes)
     const files = new Map<string, Buffer>()
-    for (const { name, data } of unzip(bytes)) {
+    for (const { name, data } of labEntries(lab)) {
       const [, root, ...path] = name.split("/")
       if (lab === 3) files.set([root, ...path].join("/"), data)
       else if (root.startsWith("template_project_")) files.set(path.join("/"), data)

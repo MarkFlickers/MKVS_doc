@@ -88,9 +88,9 @@ export function labArchives(): Map<string, LabArchive> {
 
   for (const dir of dirs) {
     const number = Number.parseInt(dir.match(LAB_DIR)![1], 10)
-    discovered.set(`${dir}/resources/mkvs-26-lr${number}-resources.zip`, {
+    discovered.set(`${dir}/resources/mkvs-lr${number}-resources.zip`, {
       sourceDir: join(process.cwd(), SOURCE_DIR, dir),
-      entryRoot: `МКВС.26 - ЛР${number} - Resources`,
+      entryRoot: `МКВС - ЛР${number} - Resources`,
     })
   }
 
