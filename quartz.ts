@@ -1,5 +1,4 @@
 import { loadQuartzConfig, loadQuartzLayout } from "./quartz/plugins/loader/config-loader"
-import { registerCondition } from "./quartz/plugins/loader/conditions"
 import { readFileSync } from "fs"
 import { join } from "path"
 import { CustomOgImages, CustomOgImagesEmitterName } from "@quartz-community/og-image"
@@ -10,12 +9,13 @@ import { MkvsFigures } from "./quartz/plugins/transformers/mkvs-figures"
 import { MkvsStatus } from "./quartz/plugins/transformers/mkvs-status"
 import { MkvsResources } from "./quartz/plugins/emitters/mkvs-resources"
 import TocCollapse from "./quartz/components/MkvsTocCollapse"
+import Backlinks from "./quartz/components/MkvsBacklinks"
 import Explorer from "./quartz/components/MkvsExplorer"
 import Search from "./quartz/components/MkvsSearch"
 import SidebarToggle from "./quartz/components/MkvsSidebarToggle"
 import Glossary from "./quartz/components/MkvsGlossary"
 import GlossaryBack from "./quartz/components/MkvsGlossaryBack"
-import GlossaryLabs, { isGlossaryArticle } from "./quartz/components/MkvsGlossaryLabs"
+import GlossaryLabs from "./quartz/components/MkvsGlossaryLabs"
 import MobileBar from "./quartz/components/MkvsMobileBar"
 import Toolchain from "./quartz/components/MkvsToolchain"
 import PrevNext from "./quartz/components/MkvsPrevNext"
@@ -23,7 +23,6 @@ import MkvsFooter from "./quartz/components/MkvsFooter"
 import OgImage from "./quartz/components/MkvsOgImage"
 import FolderContent from "./quartz/components/MkvsFolderContent"
 
-registerCondition("outside-glossary-article", ({ fileData }) => !isGlossaryArticle(fileData.slug))
 const config = await loadQuartzConfig()
 export default config
 export const layout = await loadQuartzLayout()
@@ -58,9 +57,9 @@ for (const pageLayout of [layout.defaults, ...Object.values(layout.byPageType)])
     pageLayout.left = [...pageLayout.left, Explorer, Search]
   }
 
-  // Сворачивание разделов и подсветка текущего раздела в оглавлении.
+  // Под оглавлением остаётся один заголовок до раскрытия обратных ссылок.
   if (pageLayout.right?.length && !pageLayout.right.includes(TocCollapse)) {
-    pageLayout.right = [...pageLayout.right, TocCollapse]
+    pageLayout.right = [...pageLayout.right, Backlinks, TocCollapse]
   }
 
   // Кнопки «Предыдущее/Следующее» — первыми под текстом страницы, до

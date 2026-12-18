@@ -266,12 +266,9 @@ plugins:
       position: beforeBody
       priority: 30
 
+  # Сворачиваемый список под оглавлением выводит MkvsBacklinks в quartz.ts.
   - source: "@quartz-community/backlinks"
-    enabled: true
-    layout:
-      condition: outside-glossary-article
-      position: right
-      priority: 50
+    enabled: false
 
   # Граф связей для линейного учебного курса скорее мешает — выключен.
   - source: "@quartz-community/graph"
